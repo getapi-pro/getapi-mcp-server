@@ -1,4 +1,7 @@
 export type VideoEngine = 'seedance' | 'dashscope' | 'minimax';
+export type ChatProtocol = 'openai' | 'responses' | 'anthropic';
+export type ImageProtocol = 'gemini' | 'openai-image' | 'minimax-image' | 'dashscope-image';
+export type AudioProtocol = 'minimax-speech' | 'openai-speech';
 
 export const DEFAULT_BASE_URL = 'https://api.getapi.pro';
 export const DEFAULT_CATALOG_URL = 'https://getapi.pro/api/public/catalog';
@@ -9,6 +12,8 @@ const TERMINAL_FAILURE_STATUSES = new Set(['failed', 'canceled', 'cancelled', 'e
 const NANO_BANANA_WIRE_MODELS: Record<string, string> = {
 	'google/nano-banana-3': 'gemini-nano-banana-3',
 	'google/nano-banana-2': 'gemini-3.1-flash-image',
+	'google/nano-banana-2.1': 'gemini-nano-banana-2.1',
+	'google/nano-banana-pro': 'gemini-3-pro-image',
 };
 
 export interface CatalogPricingTier {
@@ -69,6 +74,24 @@ export interface CatalogPayload {
 	official_price_refs: Record<string, OfficialPriceRef>;
 }
 
+export interface WorkloadUsageInput {
+	input_tokens?: number;
+	output_tokens?: number;
+	cached_input_tokens?: number;
+	cache_write_tokens?: number;
+	images?: number;
+	seconds?: number;
+	characters?: number;
+}
+
+export interface CostEstimateResult {
+	getapi_estimated_usd: string | null;
+	official_estimated_usd: string | null;
+	estimated_savings_usd: string | null;
+	breakdown: Array<{ component: string; quantity: number; getapi_usd?: string; official_usd?: string }>;
+	note: string;
+}
+
 export function normalizeBaseUrl(rawUrl?: string, defaultUrl = DEFAULT_BASE_URL): string {
 	const trimmed = (rawUrl ?? '').trim();
 	const candidate = trimmed === '' ? defaultUrl : trimmed;
@@ -98,7 +121,112 @@ export function normalizeBaseUrl(rawUrl?: string, defaultUrl = DEFAULT_BASE_URL)
 	return `${parsed.origin}${normalizedPath}`;
 }
 
-export function resolveNanoBananaWireModel(model: string): string {
+function normalizeMatchToken(raw: string): string {
+	return raw.trim().toLowerCase().replace(/[\s_.]+/g, '-');
+}
+
+export function findCatalogModel(models: CatalogModel[], query: string): CatalogModel | undefined {
+	const needle = query.trim().toLowerCase();
+	if (!needle) return undefined;
+	const normNeedle = normalizeMatchToken(needle);
+
+	const published = models.filter((m) => !m.status || m.status === 'published');
+	const exact = published.find(
+		(m) =>
+			(m.canonical_id ?? '').toLowerCase() === needle ||
+			m.id.toLowerCase() === needle ||
+			(m.name ?? '').toLowerCase() === needle,
+	);
+	if (exact) return exact;
+
+	const normExact = published.find((m) => {
+		const canonical = m.canonical_id ?? '';
+		const slug = canonical.includes('/') ? canonical.split('/').pop() ?? '' : canonical;
+		return (
+			normalizeMatchToken(canonical) === normNeedle ||
+			normalizeMatchToken(slug) === normNeedle ||
+			normalizeMatchToken(m.id) === normNeedle ||
+			normalizeMatchToken(m.name ?? '') === normNeedle
+		);
+	});
+	if (normExact) return normExact;
+
+	const partials = published.filter((m) => {
+		const hay = `${m.canonical_id ?? ''} ${m.id} ${m.name ?? ''}`.toLowerCase();
+		const normHay = normalizeMatchToken(hay);
+		return hay.includes(needle) || normHay.includes(normNeedle);
+	});
+	if (partials.length === 0) return undefined;
+	partials.sort((a, b) => (a.canonical_id ?? a.id).length - (b.canonical_id ?? b.id).length);
+	return partials[0];
+}
+
+export function suggestSimilarModels(
+	models: CatalogModel[],
+	query: string,
+	kind?: string,
+	limit = 3,
+): string[] {
+	const normQuery = normalizeMatchToken(query);
+	if (!normQuery) return [];
+	const queryTokens = normQuery.split(/[-/]+/).filter((t) => t.length >= 2);
+	const kindFilter = (kind ?? '').trim().toLowerCase();
+
+	const scored: Array<{ id: string; score: number }> = [];
+	for (const m of models) {
+		if (m.status && m.status !== 'published') continue;
+		if (kindFilter && (m.kind ?? '').toLowerCase() !== kindFilter) continue;
+		const canonical = m.canonical_id ?? m.id;
+		const normHay = normalizeMatchToken(`${canonical} ${m.id} ${m.name ?? ''}`);
+		let score = 0;
+		if (normHay.includes(normQuery)) score += 10;
+		for (const tok of queryTokens) {
+			if (normHay.includes(tok)) score += 3;
+		}
+		if (score > 0) {
+			scored.push({ id: canonical, score });
+		}
+	}
+	scored.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+	return scored.slice(0, limit).map((s) => s.id);
+}
+
+export function resolveChatProtocol(
+	model: string,
+	catalogEntry?: CatalogModel,
+	explicit?: ChatProtocol,
+): ChatProtocol {
+	if (explicit) return explicit;
+	const protos = (catalogEntry?.protocols ?? []).map((p) => p.toLowerCase());
+	if (protos.includes('anthropic')) return 'anthropic';
+	if (protos.includes('openai-response') && !protos.includes('openai')) return 'responses';
+	if (protos.includes('openai')) return 'openai';
+	const lower = model.trim().toLowerCase();
+	if (lower.includes('claude')) return 'anthropic';
+	return 'openai';
+}
+
+export function resolveImageProtocol(
+	model: string,
+	catalogEntry?: CatalogModel,
+): ImageProtocol {
+	const protos = (catalogEntry?.protocols ?? []).map((p) => p.toLowerCase());
+	if (protos.includes('gemini')) return 'gemini';
+	if (protos.includes('minimax-image')) return 'minimax-image';
+	if (protos.includes('dashscope')) return 'dashscope-image';
+	if (protos.includes('image-generation')) return 'openai-image';
+
+	const lower = model.trim().toLowerCase();
+	if (lower.includes('qwen')) return 'dashscope-image';
+	if (lower.includes('minimax')) return 'minimax-image';
+	if (lower.includes('gpt-image') || lower.includes('grok-imagine')) return 'openai-image';
+	return 'gemini';
+}
+
+export function resolveNanoBananaWireModel(model: string, catalogEntry?: CatalogModel): string {
+	if (catalogEntry?.id && catalogEntry.id.trim() !== '') {
+		return catalogEntry.id.trim();
+	}
 	const trimmed = model.trim();
 	if (Object.prototype.hasOwnProperty.call(NANO_BANANA_WIRE_MODELS, trimmed)) {
 		return NANO_BANANA_WIRE_MODELS[trimmed];
@@ -106,11 +234,30 @@ export function resolveNanoBananaWireModel(model: string): string {
 	return trimmed.replace(/^google\//, '');
 }
 
-export function inferVideoEngine(model: string): VideoEngine {
+export function inferVideoEngine(model: string, catalogEntry?: CatalogModel): VideoEngine {
+	const protos = (catalogEntry?.protocols ?? []).map((p) => p.toLowerCase());
+	if (protos.includes('seedance')) return 'seedance';
+	if (protos.includes('minimax-video')) return 'minimax';
+	if (protos.includes('dashscope')) return 'dashscope';
+
 	const lower = model.trim().toLowerCase();
 	if (lower.includes('seedance')) return 'seedance';
 	if (lower.includes('minimax')) return 'minimax';
 	return 'dashscope';
+}
+
+export function resolveSpeechProtocol(
+	model: string,
+	catalogEntry?: CatalogModel,
+): AudioProtocol {
+	const protos = (catalogEntry?.protocols ?? []).map((p) => p.toLowerCase());
+	if (protos.includes('minimax-speech')) return 'minimax-speech';
+	if (protos.includes('openai-speech') || protos.includes('audio-speech') || protos.includes('dashscope')) {
+		return 'openai-speech';
+	}
+	const lower = model.trim().toLowerCase();
+	if (lower.includes('minimax') || lower.includes('speech-2')) return 'minimax-speech';
+	return 'openai-speech';
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
@@ -132,6 +279,24 @@ export function extractChatCompletionText(payload: unknown): string {
 		return first.message.content;
 	}
 	return '';
+}
+
+export function extractResponsesText(payload: unknown): string {
+	if (!isRecord(payload)) return '';
+	if (typeof payload.output_text === 'string' && payload.output_text.length > 0) {
+		return payload.output_text;
+	}
+	if (!Array.isArray(payload.output)) return '';
+	const chunks: string[] = [];
+	for (const item of payload.output) {
+		if (!isRecord(item) || !Array.isArray(item.content)) continue;
+		for (const block of item.content) {
+			if (isRecord(block) && typeof block.text === 'string') {
+				chunks.push(block.text);
+			}
+		}
+	}
+	return chunks.join('');
 }
 
 export function extractAnthropicText(payload: unknown): string {
@@ -172,6 +337,24 @@ export function extractGeminiInlineImage(
 	return null;
 }
 
+export function extractOpenAiImageResult(payload: unknown): {
+	inlineImage?: { data: string; mimeType: string };
+	imageUrl?: string;
+} {
+	if (!isRecord(payload) || !Array.isArray(payload.data) || payload.data.length === 0) {
+		return {};
+	}
+	const first = payload.data[0];
+	if (!isRecord(first)) return {};
+	if (typeof first.b64_json === 'string' && first.b64_json.trim() !== '') {
+		return { inlineImage: { data: first.b64_json.trim(), mimeType: 'image/png' } };
+	}
+	if (typeof first.url === 'string' && first.url.trim() !== '') {
+		return { imageUrl: first.url.trim() };
+	}
+	return {};
+}
+
 export function extractQwenImageUrl(payload: unknown): string {
 	if (!isRecord(payload) || !isRecord(payload.output)) return '';
 	const output = payload.output;
@@ -199,6 +382,29 @@ export function extractQwenImageUrl(payload: unknown): string {
 		}
 	}
 	return '';
+}
+
+export function extractMiniMaxAudio(payload: unknown): {
+	audioUrl?: string;
+	bytes?: Buffer;
+} {
+	if (!isRecord(payload) || !isRecord(payload.data)) return {};
+	const audio = payload.data.audio;
+	if (typeof audio !== 'string' || audio.trim() === '') return {};
+	const trimmed = audio.trim();
+	if (/^https:\/\//i.test(trimmed)) {
+		return { audioUrl: trimmed };
+	}
+	if (/^[0-9a-fA-F]+$/.test(trimmed) && trimmed.length % 2 === 0) {
+		return { bytes: Buffer.from(trimmed, 'hex') };
+	}
+	return {};
+}
+
+export function extractTranscriptionText(payload: unknown): string {
+	if (!isRecord(payload)) return '';
+	if (typeof payload.text === 'string') return payload.text;
+	return extractChatCompletionText(payload);
 }
 
 export function extractTaskId(engine: VideoEngine, payload: unknown): string {
@@ -310,6 +516,7 @@ export interface PricingComparison {
 	name: string;
 	provider: string;
 	kind: string;
+	protocols: string[];
 	unit: string;
 	getapiUsd: Record<string, string>;
 	officialUsd: Record<string, string>;
@@ -420,11 +627,148 @@ export function buildPricingComparison(
 		name: ref?.display_name ?? model.name ?? model.id,
 		provider: model.provider ?? ref?.creator_slug ?? 'unknown',
 		kind: model.kind ?? 'unknown',
+		protocols: model.protocols ?? [],
 		unit,
 		getapiUsd,
 		officialUsd,
 		savingsLabel,
 		tiers,
 		notes: p.display_notes ?? [],
+	};
+}
+
+function resolveUnitRate(pricing?: CatalogPricing): { price: number; per: number } | null {
+	if (!pricing) return null;
+	const direct = parsePositiveUsd(pricing.unit_price);
+	if (direct !== null) {
+		return { price: direct, per: pricing.per && pricing.per > 0 ? pricing.per : 1 };
+	}
+	const firstTier = pricing.display_tiers?.[0];
+	const tierPrice = parsePositiveUsd(firstTier?.rates?.unit_price ?? firstTier?.rates?.input);
+	if (tierPrice !== null) {
+		return { price: tierPrice, per: firstTier?.per && firstTier.per > 0 ? firstTier.per : 1 };
+	}
+	return null;
+}
+
+export function estimateWorkloadCost(
+	model: CatalogModel,
+	officialRef: OfficialPriceRef | undefined,
+	usage: WorkloadUsageInput,
+): CostEstimateResult {
+	const p = model.pricing ?? {};
+	const op = officialRef?.official_pricing_usd;
+	const breakdown: CostEstimateResult['breakdown'] = [];
+	let gTotal = 0;
+	let oTotal = 0;
+	let hasG = false;
+	let hasO = false;
+
+	const addComponent = (
+		component: string,
+		quantity: number | undefined,
+		gRate: number | null,
+		oRate: number | null,
+		divisor: number,
+	) => {
+		if (!quantity || quantity <= 0) return;
+		const gCost = gRate !== null ? (quantity * gRate) / divisor : null;
+		const oCost = oRate !== null ? (quantity * oRate) / divisor : null;
+		if (gCost === null && oCost === null) return;
+		if (gCost !== null) {
+			gTotal += gCost;
+			hasG = true;
+		}
+		if (oCost !== null) {
+			oTotal += oCost;
+			hasO = true;
+		}
+		breakdown.push({
+			component,
+			quantity,
+			...(gCost !== null ? { getapi_usd: formatUsd(gCost) } : {}),
+			...(oCost !== null ? { official_usd: formatUsd(oCost) } : {}),
+		});
+	};
+
+	addComponent(
+		'input_tokens',
+		usage.input_tokens,
+		parsePositiveUsd(p.input),
+		parsePositiveUsd(op?.input ?? officialRef?.global_input_usd),
+		1_000_000,
+	);
+	addComponent(
+		'output_tokens',
+		usage.output_tokens,
+		parsePositiveUsd(p.output),
+		parsePositiveUsd(op?.output ?? officialRef?.global_output_usd),
+		1_000_000,
+	);
+	addComponent(
+		'cached_input_tokens',
+		usage.cached_input_tokens,
+		parsePositiveUsd(p.cache_read),
+		parsePositiveUsd(op?.cache_read),
+		1_000_000,
+	);
+	addComponent(
+		'cache_write_tokens',
+		usage.cache_write_tokens,
+		parsePositiveUsd(p.cache_write_5m ?? p.cache_write),
+		parsePositiveUsd(op?.cache_write_5m ?? op?.cache_write),
+		1_000_000,
+	);
+
+	const kindLower = (model.kind ?? '').toLowerCase();
+	const unitLower = (p.unit ?? '').toLowerCase();
+	const gUnit = resolveUnitRate(p);
+	const oUnitDirect = resolveUnitRate(op);
+	const oUnitFallback = parsePositiveUsd(officialRef?.global_unit_usd);
+	const oUnit = oUnitDirect ?? (oUnitFallback !== null ? { price: oUnitFallback, per: gUnit?.per ?? 1 } : null);
+
+	const acceptsImages = kindLower === 'image' || unitLower.includes('image');
+	const acceptsSeconds =
+		unitLower.includes('sec') ||
+		(unitLower === '' && kindLower === 'video') ||
+		(kindLower === 'audio' && unitLower.includes('sec'));
+	const acceptsCharacters =
+		unitLower.includes('char') || (kindLower === 'audio' && !unitLower.includes('sec') && !unitLower.includes('token'));
+
+	if (acceptsImages && usage.images && usage.images > 0) {
+		addComponent(
+			'images',
+			usage.images,
+			gUnit ? gUnit.price / gUnit.per : null,
+			oUnit ? oUnit.price / oUnit.per : null,
+			1,
+		);
+	}
+	if (acceptsSeconds && usage.seconds && usage.seconds > 0) {
+		addComponent(
+			'seconds',
+			usage.seconds,
+			gUnit ? gUnit.price / gUnit.per : null,
+			oUnit ? oUnit.price / oUnit.per : null,
+			1,
+		);
+	}
+	if (acceptsCharacters && usage.characters && usage.characters > 0) {
+		addComponent(
+			'characters',
+			usage.characters,
+			gUnit ? gUnit.price : null,
+			oUnit ? oUnit.price : null,
+			gUnit?.per ?? oUnit?.per ?? 1,
+		);
+	}
+
+	const savings = hasG && hasO && oTotal > gTotal ? oTotal - gTotal : null;
+	return {
+		getapi_estimated_usd: hasG ? formatUsd(gTotal) : null,
+		official_estimated_usd: hasO ? formatUsd(oTotal) : null,
+		estimated_savings_usd: savings !== null ? formatUsd(savings) : null,
+		breakdown,
+		note: 'Estimate based on live standard 1x catalog rates; verify settled charges via getapi_get_generation_receipt.',
 	};
 }

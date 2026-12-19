@@ -1,8 +1,8 @@
 {
   "name": "getapi-mcp-server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "mcpName": "io.github.getapi-pro/getapi-mcp-server",
-  "description": "Official MCP server for GetAPI unified AI gateway: live USD catalog and pricing comparison, Chat/Anthropic Messages, Nano Banana & Qwen images, and Seedance/Kling/Wan/MiniMax async video workflows.",
+  "description": "Official MCP server for GetAPI: live USD catalog & cost estimation, chat/Responses/Messages, image gen/edit, async video, TTS/ASR, and /v1/generation receipts.",
   "type": "module",
   "license": "MIT",
   "author": "GetAPI (https://getapi.pro)",
@@ -22,19 +22,25 @@
     "ai-gateway",
     "claude-code",
     "cursor",
+    "vscode",
     "openai",
     "anthropic",
     "nano-banana",
     "seedance",
-    "ai-video"
+    "ai-video",
+    "tts",
+    "asr"
   ],
   "bin": {
     "getapi-mcp-server": "./dist/index.js"
   },
   "main": "./dist/index.js",
   "files": [
+    "assets",
     "dist",
     "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
     "LICENSE",
     "server.json"
   ],
