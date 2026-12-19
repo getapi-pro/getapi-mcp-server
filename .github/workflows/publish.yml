@@ -39,7 +39,8 @@ jobs:
         run: |
           set -euo pipefail
           pkg_version="$(node -p "require('./package.json').version")"
-          for i in $(seq 1 24); do
+          live=""
+          for i in $(seq 1 48); do
             live="$(curl -sS "https://registry.npmjs.org/getapi-mcp-server/latest" | node -e "try { const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.version||''); } catch { console.log(''); }")"
             echo "Attempt $i: live=$live target=$pkg_version"
             if [ "$live" = "$pkg_version" ]; then
@@ -50,7 +51,7 @@ jobs:
           test "$live" = "$pkg_version"
 
       - name: Install Cosign
-        uses: sigstore/cosign-installer@v4
+        uses: sigstore/cosign-installer@v4.1.4
 
       - name: Download and verify mcp-publisher
         run: |
