@@ -1,0 +1,63 @@
+{
+  "name": "getapi-mcp-server",
+  "version": "0.1.0",
+  "mcpName": "io.github.getapi-pro/getapi-mcp-server",
+  "description": "Official MCP server for GetAPI unified AI gateway: live USD catalog and pricing comparison, Chat/Anthropic Messages, Nano Banana & Qwen images, and Seedance/Kling/Wan/MiniMax async video workflows.",
+  "type": "module",
+  "license": "MIT",
+  "author": "GetAPI (https://getapi.pro)",
+  "homepage": "https://getapi.pro/docs/quickstart",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getapi-pro/getapi-mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/getapi-pro/getapi-mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "getapi",
+    "ai-gateway",
+    "claude-code",
+    "cursor",
+    "openai",
+    "anthropic",
+    "nano-banana",
+    "seedance",
+    "ai-video"
+  ],
+  "bin": {
+    "getapi-mcp-server": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint src test",
+    "test": "vitest run",
+    "start": "node dist/index.js",
+    "prepublishOnly": "npm run lint && npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^22.15.30",
+    "eslint": "^9.39.1",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.33.1",
+    "vitest": "^3.2.4"
+  }
+}
