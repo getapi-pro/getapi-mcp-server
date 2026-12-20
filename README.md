@@ -9,6 +9,7 @@
     <a href="https://github.com/getapi-pro/getapi-mcp-server/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/getapi-pro/getapi-mcp-server/ci.yml?style=flat-square&label=CI" alt="CI" /></a>
     <a href="https://www.npmjs.com/package/getapi-mcp-server"><img src="https://img.shields.io/npm/v/getapi-mcp-server?style=flat-square&color=0d9488" alt="npm version" /></a>
     <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.getapi-pro/getapi-mcp-server"><img src="https://img.shields.io/badge/MCP_Registry-active-0f766e?style=flat-square" alt="MCP Registry" /></a>
+    <a href="https://glama.ai/mcp/servers/getapi-pro/getapi-mcp-server"><img src="https://glama.ai/mcp/servers/getapi-pro/getapi-mcp-server/badges/score.svg" alt="Glama Quality Score" height="20" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-334155?style=flat-square" alt="MIT License" /></a>
   </p>
   <p>
@@ -286,6 +287,17 @@ npx getapi-mcp-server config <client> --global    # Emit global binary command i
 
 ---
 
+## Try Online with Glama
+
+This server is listed on [Glama MCP Servers](https://glama.ai/mcp/servers/getapi-pro/getapi-mcp-server), where you can:
+
+- browse all 9 tool schemas and check its live quality score (**TDQS Grade A**)
+- test the server online using [MCP Inspector](https://glama.ai/mcp/inspector) before installing locally
+
+[![getapi-mcp-server MCP server](https://glama.ai/mcp/servers/getapi-pro/getapi-mcp-server/badge)](https://glama.ai/mcp/servers/getapi-pro/getapi-mcp-server)
+
+---
+
 ## Security & Privacy
 
 - **Zero telemetry**: no analytics, tracking, or crash reporting.
@@ -299,6 +311,7 @@ npx getapi-mcp-server config <client> --global    # Emit global binary command i
 
 ## Links
 
+- [MCP Server Setup Guide](https://getapi.pro/docs/mcp)
 - [Quickstart & Documentation](https://getapi.pro/docs/quickstart)
 - [Live Model Directory](https://getapi.pro/models)
 - [USD Pricing](https://getapi.pro/pricing)

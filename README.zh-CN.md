@@ -9,6 +9,7 @@
     <a href="https://github.com/getapi-pro/getapi-mcp-server/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/getapi-pro/getapi-mcp-server/ci.yml?style=flat-square&label=CI" alt="CI" /></a>
     <a href="https://www.npmjs.com/package/getapi-mcp-server"><img src="https://img.shields.io/npm/v/getapi-mcp-server?style=flat-square&color=0d9488" alt="npm version" /></a>
     <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.getapi-pro/getapi-mcp-server"><img src="https://img.shields.io/badge/MCP_Registry-active-0f766e?style=flat-square" alt="MCP Registry" /></a>
+    <a href="https://glama.ai/mcp/servers/getapi-pro/getapi-mcp-server"><img src="https://glama.ai/mcp/servers/getapi-pro/getapi-mcp-server/badges/score.svg" alt="Glama 质量评分" height="20" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-334155?style=flat-square" alt="MIT License" /></a>
   </p>
   <p>
@@ -288,6 +289,17 @@ npx getapi-mcp-server config <client> --global    # 输出全局安装版本的�
 
 ---
 
+## 在线试测与质量评分（Glama）
+
+本服务已收录于 [Glama MCP Servers](https://glama.ai/mcp/servers/getapi-pro/getapi-mcp-server)，安装前即可在线：
+
+- 浏览全部 9 个工具的完整 Schema 并查看实时质量评分（**TDQS Grade A**）
+- 使用 [MCP Inspector](https://glama.ai/mcp/inspector) 在线试测工具调用
+
+[![getapi-mcp-server MCP server](https://glama.ai/mcp/servers/getapi-pro/getapi-mcp-server/badge)](https://glama.ai/mcp/servers/getapi-pro/getapi-mcp-server)
+
+---
+
 ## 安全与隐私说明
 
 - **零遥测采集**：不包含任何统计埋点、使用分析或异常上报逻辑。
@@ -301,6 +313,7 @@ npx getapi-mcp-server config <client> --global    # 输出全局安装版本的�
 
 ## 相关链接
 
+- [MCP Server 接入指南](https://getapi.pro/zh-cn/docs/mcp)
 - [快速入门与接入文档](https://getapi.pro/docs/quickstart)
 - [实时模型目录](https://getapi.pro/models)
 - [公开美元价格表](https://getapi.pro/pricing)
