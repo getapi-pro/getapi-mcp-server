@@ -2,6 +2,13 @@
 
 All notable changes to `getapi-mcp-server` are documented in this file.
 
+## [0.2.1] - 2026-12-27
+
+### Security & Quality
+- Upgraded `zod` to `^4.6.7` and `vitest` to `^5.1.2` (`npm audit`: 0 vulnerabilities across runtime and dev dependencies).
+- Added end-to-end Vitest coverage for all 9 registered MCP tools (`getapi_list_models`, `getapi_compare_pricing`, `getapi_chat_completion`, `getapi_generate_image`, `getapi_generate_video`, `getapi_get_video_status`, `getapi_text_to_speech`, `getapi_transcribe_audio`, `getapi_get_generation_receipt`) and both MCP resources.
+- Added weekly npm Dependabot configuration (`.github/dependabot.yml`) and M8ven publisher verification badge in README.
+
 ## [0.2.0] - 2026-12-20
 
 ### Added

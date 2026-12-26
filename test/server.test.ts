@@ -10,7 +10,7 @@ describe('package, MCP Registry manifest, and docs integrity', () => {
 		const manifest = JSON.parse(fs.readFileSync(path.join(root, 'server.json'), 'utf8'));
 
 		expect(pkg.name).toBe('getapi-mcp-server');
-		expect(pkg.version).toBe('0.2.0');
+		expect(pkg.version).toBe('0.2.1');
 		expect(pkg.mcpName).toBe(manifest.name);
 		expect(pkg.version).toBe(manifest.version);
 		expect(manifest.description.length).toBeGreaterThanOrEqual(1);

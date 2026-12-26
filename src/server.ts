@@ -11,7 +11,7 @@ import {
 	suggestSimilarModels,
 } from './helpers.js';
 
-export const SERVER_VERSION = '0.2.0';
+export const SERVER_VERSION = '0.2.1';
 
 const READ_ONLY_ANNOTATIONS = {
 	readOnlyHint: true,

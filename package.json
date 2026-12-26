@@ -1,6 +1,6 @@
 {
   "name": "getapi-mcp-server",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "mcpName": "io.github.getapi-pro/getapi-mcp-server",
   "description": "Official MCP server for GetAPI: live USD catalog & cost estimation, chat/Responses/Messages, image gen/edit, async video, TTS/ASR, and /v1/generation receipts.",
   "type": "module",
@@ -56,7 +56,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
@@ -64,6 +64,6 @@
     "eslint": "^9.39.1",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.33.1",
-    "vitest": "^3.2.4"
+    "vitest": "^5.1.2"
   }
 }

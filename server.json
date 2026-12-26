@@ -3,7 +3,7 @@
   "name": "io.github.getapi-pro/getapi-mcp-server",
   "title": "GetAPI MCP Server",
   "description": "Unified AI gateway MCP: live USD pricing, chat, images, video, audio & receipts.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "websiteUrl": "https://getapi.pro",
   "repository": {
     "url": "https://github.com/getapi-pro/getapi-mcp-server",
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "getapi-mcp-server",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "transport": {
         "type": "stdio"
       },
