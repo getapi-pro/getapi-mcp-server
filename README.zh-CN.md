@@ -321,6 +321,8 @@ npx getapi-mcp-server config <client> --global    # 输出全局安装版本的�
 - [API Key 管理](https://getapi.pro/keys)
 - [更新日志](./CHANGELOG.md)
 - [问题反馈](https://github.com/getapi-pro/getapi-mcp-server/issues)
+- [X（`@getapi_pro`）](https://x.com/getapi_pro)
+- [Telegram（`@getapipro`）](https://t.me/getapipro)
 
 ## 许可协议
 

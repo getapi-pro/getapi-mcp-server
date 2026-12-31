@@ -319,6 +319,8 @@ This server is listed on [Glama MCP Servers](https://glama.ai/mcp/servers/getapi
 - [API Key Management](https://getapi.pro/keys)
 - [Changelog](./CHANGELOG.md)
 - [Issue Tracker](https://github.com/getapi-pro/getapi-mcp-server/issues)
+- [X (`@getapi_pro`)](https://x.com/getapi_pro)
+- [Telegram (`@getapipro`)](https://t.me/getapipro)
 
 ## License
 
